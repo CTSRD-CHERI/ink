@@ -97,8 +97,15 @@ class EasingImplementation {
 
   std::variant<Identity, CubicBezierApproximation, Linear, Steps>
       implementation_type_;
+#if defined(__CHERI_PURE_CAPABILITY__)
+  // As capabilities are twice the width of the pointer size of the native
+  // architecture implementation_type_ no longer fits in a single 64-byte cache
+  // line.
+  static_assert(sizeof(implementation_type_) <= 128);
   // We expect implementation_type_ to fit in one 64-byte cache line.
+#else
   static_assert(sizeof(implementation_type_) <= 64);
+#endif
 };
 
 }  // namespace ink::strokes_internal
